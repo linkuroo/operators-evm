@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Операторы ЭВМ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --surface-soft: #F9F9FB;
+      --border: rgba(0, 0, 0, 0.06);
+      --border-strong: rgba(0, 0, 0, 0.12);
+
+      --text: #1D1D1F;
+      --text-secondary: #86868B;
+      --accent: #0071E3;
+      --accent-soft: rgba(0, 113, 227, 0.10);
+      --accent-hover: #0077ED;
+
+      /* Статусы оценок */
+      --g5-bg: #E8F8EE;
+      --g5-text: #157F3C;
+      --g4-bg: #E8F3FF;
+      --g4-text: #005FCC;
+      --g3-bg: #F2F2F7;
+      --g3-text: #515156;
+      --g2-bg: #FEECEC;
+      --g2-text: #C5221F;
+      --fixable-bg: #FFF4E5;
+      --fixable-text: #B45309;
+      --fixable-border: rgba(217, 119, 6, 0.28);
+
+      --absent-bg: #F3E8FF;
+      --absent-text: #7E22CE;
+      --excused-bg: #E0F2FE;
+      --excused-text: #0369A1;
+
+      --radius-card: 22px;
+      --radius-badge: 10px;
+      --radius-input: 12px;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.02);
+      --shadow-float: 0 18px 44px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    /* Верхняя панель навигации */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(245, 245, 247, 0.82);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar__inner {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .topbar__inner {
+        height: 60px;
+      }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand__dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .brand__name {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      .brand__name {
+        display: none;
+      }
+    }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: 999px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (min-width: 768px) {
+      .btn {
+        font-size: 14px;
+        padding: 9px 16px;
+      }
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn--primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn--primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn--ghost {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn--ghost:hover {
+      background: #fff;
+    }
+
+    .btn--danger {
+      background: var(--g2-bg);
+      color: var(--g2-text);
+    }
+
+    .btn--danger:hover {
+      background: #fbd9d9;
+    }
+
+    .btn--sm {
+      font-size: 13px;
+      padding: 6px 12px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-btn:hover {
+      background: #ececf1;
+      color: var(--text);
+    }
+
+    .admin-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Контент и карточки */
+    .page-content {
+      padding-top: 16px;
+      padding-bottom: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    @media (min-width: 768px) {
+      .page-content {
+        padding-top: 22px;
+        padding-bottom: 52px;
+        gap: 28px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      max-width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .card {
+        border-radius: var(--radius-card);
+      }
+    }
+
+    /* 1. Hero */
+    .hero {
+      padding: 18px 16px;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        padding: 36px 36px 32px;
+      }
+    }
+
+    .hero__top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      margin-bottom: 12px;
+    }
+
+    .group-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 11px;
+      border-radius: var(--radius-badge);
+    }
+
+    .hero__semester {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .hero__title {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 5.2vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .hero__subtitle {
+      margin: 0;
+      max-width: 650px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    @media (min-width: 768px) {
+      .hero__subtitle {
+        font-size: 15px;
+      }
+    }
+
+    .hero__stats {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .hero__stats {
+        margin-top: 22px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    .stat-pill {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-pill__label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .stat-pill__value {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Личный кабинет преподавателя */
+    .teacher-panel {
+      padding: 18px 16px;
+      border-color: rgba(0, 113, 227, 0.22);
+      background: linear-gradient(180deg, #F6FAFF 0%, #FFFFFF 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .teacher-panel {
+        padding: 22px 24px;
+      }
+    }
+
+    .teacher-panel__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .teacher-panel__title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .teacher-panel__sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .teacher-panel__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Заголовки секций */
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .section__head {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section__head--row {
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    @media (min-width: 640px) {
+      .section__head--row {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+    }
+
+    .section__title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 768px) {
+      .section__title {
+        font-size: 21px;
+      }
+    }
+
+    .section__desc {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    /* 2. Расписание */
+    .schedule-empty {
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .schedule-empty__title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .schedule-empty__text {
+      font-size: 13.5px;
+      margin: 0;
+      max-width: 440px;
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .schedule-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .schedule-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .schedule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    @media (min-width: 768px) {
+      .schedule-card {
+        border-radius: 20px;
+        padding: 18px;
+      }
+    }
+
+    .schedule-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.05);
+    }
+
+    .schedule-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .schedule-card__day {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .schedule-card__time {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .schedule-card__subject {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .schedule-card__details {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .schedule-card__note {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+      color: #323236;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .schedule-card__actions {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* Панель общей статистики группы */
+    .group-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .group-metrics {
+        gap: 12px;
+      }
+    }
+
+    .metric-widget {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .metric-widget {
+        border-radius: 18px;
+        padding: 14px 18px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+    }
+
+    .metric-widget__info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .metric-widget__label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.25;
+    }
+
+    @media (min-width: 640px) {
+      .metric-widget__label {
+        font-size: 12.5px;
+      }
+    }
+
+    .metric-widget__value {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    @media (min-width: 640px) {
+      .metric-widget__value {
+        font-size: 22px;
+      }
+    }
+
+    .metric-widget__value--good { color: var(--g5-text); }
+    .metric-widget__value--warn { color: var(--fixable-text); }
+    .metric-widget__value--absent { color: var(--absent-text); }
+
+    .metric-widget__pill {
+      display: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .metric-widget__pill {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+
+    .metric-widget__pill--blue { background: var(--accent-soft); color: var(--accent); }
+    .metric-widget__pill--absent { background: var(--absent-bg); color: var(--absent-text); }
+    .metric-widget__pill--fixable {
+      background: var(--fixable-bg);
+      color: var(--fixable-text);
+      border: 1px solid var(--fixable-border);
+    }
+
+    .metric-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .metric-bar__fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    /* 3. Таблица успеваемости и посещаемости */
+    .legend-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+    }
+
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .mini-badge--fixable {
+      background: var(--fixable-bg);
+      color: var(--fixable-text);
+      border: 1px solid var(--fixable-border);
+    }
+
+    .mini-badge--absent { background: var(--absent-bg); color: var(--absent-text); }
+    .mini-badge--excused { background: var(--excused-bg); color: var(--excused-text); }
+
+    .table-card {
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .table-empty {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .table-empty__title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .table-empty__text {
+      font-size: 13.5px;
+      max-width: 420px;
+      margin: 0;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+
+    .journal-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13.5px;
+    }
+
+    @media (min-width: 768px) {
+      .journal-table {
+        font-size: 14px;
+      }
+    }
+
+    .journal-table th,
+    .journal-table td {
+      padding: 11px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .journal-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .journal-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      position: sticky;
+      top: 0;
+    }
+
+    .th-date {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      line-height: 1.2;
+    }
+
+    .th-date__sub {
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--surface);
+      text-align: left !important;
+      padding-left: 14px !important;
+      padding-right: 10px !important;
+      min-width: 150px;
+      max-width: 210px;
+      border-right: 1px solid var(--border);
+      transition: box-shadow 0.2s ease;
+    }
+
+    @media (min-width: 768px) {
+      .sticky-col {
+        padding-left: 18px !important;
+        padding-right: 14px !important;
+        min-width: 185px;
+        max-width: 240px;
+      }
+    }
+
+    .table-scroll.is-scrolled .sticky-col {
+      box-shadow: 6px 0 14px -6px rgba(0, 0, 0, 0.12);
+    }
+
+    .journal-table thead .sticky-col {
+      background: var(--surface-soft);
+      z-index: 3;
+    }
+
+    .student-cell-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .student-name {
+      font-weight: 500;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .summary-col {
+      text-align: right !important;
+      padding-right: 14px !important;
+      min-width: 118px;
+      background: #FCFCFD;
+      border-left: 1px solid var(--border);
+    }
+
+    @media (min-width: 768px) {
+      .summary-col {
+        padding-right: 18px !important;
+        min-width: 126px;
+      }
+    }
+
+    .journal-table thead .summary-col {
+      background: var(--surface-soft);
+    }
+
+    .summary-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+
+    .summary-gpa {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    .summary-att {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 7px;
+    }
+
+    .summary-att--warn {
+      color: var(--fixable-text);
+      background: var(--fixable-bg);
+    }
+
+    /* Ячейки оценок */
+    .grade-cell {
+      position: relative;
+      min-width: 54px;
+      transition: background-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .is-teacher .grade-cell {
+      cursor: pointer;
+    }
+
+    .is-teacher .grade-cell:hover {
+      background: #F4F8FF;
+    }
+
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 32px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.15s ease;
+    }
+
+    .is-teacher .grade-cell:hover .grade-badge {
+      transform: scale(1.06);
+    }
+
+    .grade-badge--5 { background: var(--g5-bg); color: var(--g5-text); }
+    .grade-badge--4 { background: var(--g4-bg); color: var(--g4-text); }
+    .grade-badge--3 { background: var(--g3-bg); color: var(--g3-text); }
+    .grade-badge--2 { background: var(--g2-bg); color: var(--g2-text); }
+    .grade-badge--fixable {
+      background: var(--fixable-bg);
+      color: var(--fixable-text);
+      border: 1px solid var(--fixable-border);
+    }
+    .grade-badge--absent { background: var(--absent-bg); color: var(--absent-text); }
+    .grade-badge--excused { background: var(--excused-bg); color: var(--excused-text); }
+
+    .grade-empty {
+      color: #D2D2D7;
+      font-size: 14px;
+    }
+
+    /* Список записей оценок для преподавателя (быстрое удаление) */
+    .grades-manage-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .grade-row-card {
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .grade-row-card__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    .grade-row-card__comment {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      width: 100%;
+    }
+
+    /* 4. Конспекты (Аккордеон) */
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .notes-list {
+        gap: 12px;
+      }
+    }
+
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (min-width: 768px) {
+      .note-card {
+        border-radius: 20px;
+      }
+    }
+
+    .note-card[open] {
+      border-color: rgba(0, 113, 227, 0.22);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.04);
+    }
+
+    .note-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (min-width: 768px) {
+      .note-summary {
+        padding: 18px 20px;
+      }
+    }
+
+    .note-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .note-summary__left {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .note-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .topic-badge {
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 7px;
+    }
+
+    .author-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .author-badge strong {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .note-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    @media (min-width: 768px) {
+      .note-title {
+        font-size: 16px;
+      }
+    }
+
+    .note-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.25s ease, background-color 0.2s ease;
+    }
+
+    .note-card[open] .note-chevron {
+      transform: rotate(180deg);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .note-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 768px) {
+      .note-body {
+        padding: 0 20px 20px;
+      }
+    }
+
+    .note-text {
+      margin: 14px 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #323236;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Поповер (Десктоп) и Bottom Sheet (Мобильные) */
+    .popover-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 59;
+      background: rgba(29, 29, 31, 0.28);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      animation: fadeIn 0.16s ease;
+    }
+
+    @media (min-width: 640px) {
+      .popover-backdrop {
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+
+    .popover {
+      position: fixed;
+      z-index: 60;
+      width: 248px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-float);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: popIn 0.16s ease;
+    }
+
+    .popover__handle {
+      display: none;
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.16);
+      margin: 0 auto 2px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    @media (max-width: 639px) {
+      .popover {
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        top: auto !important;
+        width: 100%;
+        border-radius: 24px 24px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+        gap: 14px;
+        animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .popover__handle {
+        display: block;
+      }
+
+      .popover__meta {
+        font-size: 14px;
+      }
+
+      .pop-btn {
+        padding: 13px 10px;
+        font-size: 15px;
+        border-radius: 13px;
+      }
+    }
+
+    .popover__header {
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .popover__meta {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .popover__info {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      border-radius: 8px;
+      padding: 6px 8px;
+      word-break: break-word;
+    }
+
+    .popover__section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .popover__label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .popover__grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .popover__grid--2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pop-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pop-btn:active { transform: scale(0.95); }
+    .pop-btn:hover { filter: brightness(0.96); }
+
+    .pop-btn--wide {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .pop-btn--g5 { background: var(--g5-bg); color: var(--g5-text); }
+    .pop-btn--g4 { background: var(--g4-bg); color: var(--g4-text); }
+    .pop-btn--g3 { background: var(--g3-bg); color: var(--g3-text); }
+    .pop-btn--g2 { background: var(--g2-bg); color: var(--g2-text); }
+    .pop-btn--fixable {
+      background: var(--fixable-bg);
+      color: var(--fixable-text);
+      border-color: var(--fixable-border);
+    }
+    .pop-btn--absent { background: var(--absent-bg); color: var(--absent-text); }
+    .pop-btn--excused { background: var(--excused-bg); color: var(--excused-text); }
+    .pop-btn--clear {
+      background: var(--g2-bg);
+      color: var(--g2-text);
+      border-color: rgba(197, 34, 31, 0.18);
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(29, 29, 31, 0.34);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-float);
+      padding: 20px;
+      animation: popIn 0.18s ease;
+    }
+
+    .modal-card--wide {
+      max-width: 560px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field__label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-input);
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    @media (min-width: 768px) {
+      .input {
+        font-size: 14px;
+      }
+    }
+
+    .input:focus {
+      background: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .textarea {
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .form-error {
+      margin: 0;
+      font-size: 13px;
+      color: var(--g2-text);
+    }
+
+    .form-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #1D1D1F;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-float);
+      white-space: nowrap;
+      animation: popIn 0.18s ease;
+    }
+
+    /* Footer и карточки «Разработчики» / «Безопасность и хостинг» */
+    .footer {
+      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .footer__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .footer__grid {
+        grid-template-columns: 1fr 1.4fr;
+        gap: 16px;
+      }
+    }
+
+    .footer-card {
+      padding: 16px 18px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-card__title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .footer__list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer__list li {
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .footer__list--muted li {
+      color: var(--text-secondary);
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .footer__list--muted li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    .footer__list a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .footer__list a:hover {
+      text-decoration: underline;
+    }
+
+    .dev-nick {
+      font-family: inherit;
+    }
+
+    .footer__copy {
+      margin: 0;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Верхняя стеклянная навигация -->
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="brand">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span class="brand__name">Операторы ЭВМ</span>
+        <span id="teacherStatusBadge" class="status-chip hidden">Преподаватель</span>
+      </div>
+      <div class="topbar__actions">
+        <button id="authBtn" class="btn btn--ghost" type="button">
+          Вход для преподавателя
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    <!-- 1. Hero-карточка приветствия -->
+    <section class="card hero" aria-labelledby="subjectTitle">
+      <div class="hero__top">
+        <span class="group-badge" id="groupBadge">Группа «Операторы ЭВМ»</span>
+        <span class="hero__semester">Supabase Auth + RLS • 2026</span>
+      </div>
+      <h1 id="subjectTitle" class="hero__title">Операторы ЭВМ</h1>
+      <p class="hero__subtitle" id="subjectDescription">
+        Единый портал учебной группы: расписание занятий, журнал успеваемости и посещаемости, а также полные конспекты лекций.
+      </p>
+
+      <div class="hero__stats">
+        <div class="stat-pill">
+          <span class="stat-pill__label">Ближайшая пара</span>
+          <span class="stat-pill__value" id="heroNextClass">Не добавлено</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-pill__label">Студентов</span>
+          <span class="stat-pill__value" id="heroStudentCount">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-pill__label">Конспектов</span>
+          <span class="stat-pill__value" id="heroNotesCount">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Личный кабинет преподавателя (отображается после входа через Supabase Auth) -->
+    <section class="card teacher-panel teacher-only hidden" aria-labelledby="teacherPanelTitle">
+      <div class="teacher-panel__head">
+        <div>
+          <h2 id="teacherPanelTitle" class="teacher-panel__title">Галстян Айкуш Гагиковна</h2>
+          <p class="teacher-panel__sub">Личный кабинет преподавателя • управление расписанием и оценками</p>
+        </div>
+        <div class="teacher-panel__actions">
+          <button id="panelAddScheduleBtn" class="btn btn--primary btn--sm" type="button">
+            + Добавить пару
+          </button>
+          <button id="panelGradeBtn" class="btn btn--ghost btn--sm" type="button">
+            + Добавить оценку
+          </button>
+          <button id="panelLogoutBtn" class="btn btn--danger btn--sm" type="button">
+            Выйти
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Расписание занятий -->
+    <section class="section" aria-labelledby="scheduleHeading">
+      <div class="section__head section__head--row">
+        <div>
+          <h2 id="scheduleHeading" class="section__title">Расписание занятий</h2>
+          <p class="section__desc">Еженедельное расписание, аудитории и преподаватели</p>
+        </div>
+        <div class="admin-toolbar teacher-only hidden">
+          <button id="addScheduleBtn" class="btn btn--primary btn--sm" type="button">
+            + Добавить пару
+          </button>
+        </div>
+      </div>
+
+      <div class="card schedule-empty" id="scheduleEmptyState">
+        <p class="schedule-empty__title">Расписание пока не добавлено преподавателем</p>
+        <p class="schedule-empty__text" id="scheduleEmptyText">
+          Как только преподаватель заполнит занятия в личном кабинете, они сразу появятся здесь.
+        </p>
+      </div>
+
+      <div id="scheduleGrid" class="schedule-grid hidden"></div>
+    </section>
+
+    <!-- 3. Общая таблица успеваемости и посещаемости -->
+    <section class="section" aria-labelledby="journalHeading">
+      <div class="section__head section__head--row">
+        <div>
+          <h2 id="journalHeading" class="section__title">Успеваемость и посещаемость</h2>
+          <p class="section__desc">
+            <span class="legend-inline"><span class="mini-badge mini-badge--fixable">2 ↻</span> Можно исправить</span>
+            <span class="legend-inline"><span class="mini-badge mini-badge--absent">Н</span> Не был</span>
+            <span class="legend-inline"><span class="mini-badge mini-badge--excused">У</span> Уважительная</span>
+          </p>
+        </div>
+        <div class="admin-toolbar teacher-only hidden">
+          <button id="openGradeModalBtn" class="btn btn--primary btn--sm" type="button">
+            + Добавить оценку
+          </button>
+        </div>
+      </div>
+
+      <!-- Виджет общей статистики группы -->
+      <div class="group-metrics" aria-label="Сводка по группе">
+        <div class="metric-widget">
+          <div class="metric-widget__info" style="width:100%;">
+            <span class="metric-widget__label">Посещаемость</span>
+            <span class="metric-widget__value metric-widget__value--good" id="groupAttPercent">—</span>
+            <div class="metric-bar" aria-hidden="true">
+              <div class="metric-bar__fill" id="groupAttBar" style="width:0%;"></div>
+            </div>
+          </div>
+          <span class="metric-widget__pill metric-widget__pill--blue">Группа</span>
+        </div>
+
+        <div class="metric-widget">
+          <div class="metric-widget__info">
+            <span class="metric-widget__label">Пропусков (Н)</span>
+            <span class="metric-widget__value metric-widget__value--absent" id="groupAbsences">0</span>
+          </div>
+          <span class="metric-widget__pill metric-widget__pill--absent">Всего</span>
+        </div>
+
+        <div class="metric-widget">
+          <div class="metric-widget__info">
+            <span class="metric-widget__label">Долгов (2*)</span>
+            <span class="metric-widget__value metric-widget__value--warn" id="groupDebts">0</span>
+          </div>
+          <span class="metric-widget__pill metric-widget__pill--fixable">2 ↻</span>
+        </div>
+      </div>
+
+      <div class="card table-card" id="journalCard">
+        <div class="table-empty" id="emptyStudentsState">
+          <p class="table-empty__title">Журнал оценок пока пуст</p>
+          <p class="table-empty__text" id="gradesEmptyText">
+            Оценки пока не добавлены преподавателем.
+          </p>
+        </div>
+        <div class="table-scroll hidden" id="tableScroll">
+          <table class="journal-table" id="journalTable">
+            <thead id="journalHead"></thead>
+            <tbody id="journalBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Список записей оценок для быстрого удаления в режиме преподавателя -->
+      <div id="gradesManageList" class="grades-manage-list teacher-only hidden"></div>
+    </section>
+
+    <!-- 4. Раздел «Конспекты» -->
+    <section class="section" aria-labelledby="notesHeading">
+      <div class="section__head section__head--row">
+        <div>
+          <h2 id="notesHeading" class="section__title">Конспекты</h2>
+          <p class="section__desc">Материалы лекций с быстрым копированием</p>
+        </div>
+      </div>
+
+      <div id="notesList" class="notes-list"></div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <div class="footer__grid">
+      <section class="card footer-card" aria-labelledby="devsHeading">
+        <h2 id="devsHeading" class="footer-card__title">Разработчики</h2>
+        <ul class="footer__list">
+          <li>Junior: <span class="dev-nick">Linkuro</span> — <a href="https://t.me/linkuroinfo" target="_blank" rel="noopener noreferrer">https://t.me/linkuroinfo</a></li>
+          <li>Middle: <span class="dev-nick">𝙼𝚎𝚝𝚝𝚊</span> — <a href="https://t.me/mettaneko" target="_blank" rel="noopener noreferrer">https://t.me/mettaneko</a></li>
+          <li>Junior: <span class="dev-nick">miLAN</span> — <a href="https://t.me/HELLPER_ASSIST" target="_blank" rel="noopener noreferrer">https://t.me/HELLPER_ASSIST</a></li>
+        </ul>
+      </section>
+
+      <section class="card footer-card" aria-labelledby="securityHeading">
+        <h2 id="securityHeading" class="footer-card__title">Безопасность и хостинг</h2>
+        <ul class="footer__list footer__list--muted">
+          <li>GitHub Pages даёт HTTPS/TLS-шифрование (при включённом Enforce HTTPS) и базовую устойчивость edge-инфраструктуры (без отдельного WAF уровня Cloudflare).</li>
+          <li>GitHub защищает репозиторий: 2FA/passkeys, права доступа, защита веток, secret scanning/push protection, Dependabot и code scanning.</li>
+          <li>Авторизация преподавателя и разграничение прав на расписание/оценки обеспечиваются на стороне БД (Supabase Auth + RLS), а не клиентским паролем в JS.</li>
+        </ul>
+      </section>
+    </div>
+    <p class="footer__copy">Операторы ЭВМ • Учебный портал группы</p>
+  </footer>
+
+  <!-- Затемнение для Bottom Sheet на мобильных -->
+  <div id="popoverBackdrop" class="popover-backdrop hidden"></div>
+
+  <!-- Поповер / Bottom Sheet редактирования ячейки -->
+  <div id="cellPopover" class="popover hidden" role="dialog" aria-label="Оценка и посещаемость">
+    <div class="popover__handle" aria-hidden="true"></div>
+    <div class="popover__header">
+      <span id="popoverMeta" class="popover__meta">Студент • Дата</span>
+      <button id="closePopoverBtn" class="icon-btn" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div id="popoverInfo" class="popover__info hidden"></div>
+    <div class="popover__section">
+      <span class="popover__label">Оценки</span>
+      <div class="popover__grid">
+        <button class="pop-btn pop-btn--g5" data-value="5" type="button">5</button>
+        <button class="pop-btn pop-btn--g4" data-value="4" type="button">4</button>
+        <button class="pop-btn pop-btn--g3" data-value="3" type="button">3</button>
+        <button class="pop-btn pop-btn--g2" data-value="2" type="button">2</button>
+      </div>
+      <button class="pop-btn pop-btn--fixable pop-btn--wide" data-value="2*" type="button">
+        <span>2 ↻</span> Исправляемая двойка (долг)
+      </button>
+    </div>
+    <div class="popover__section">
+      <span class="popover__label">Посещаемость</span>
+      <div class="popover__grid popover__grid--2">
+        <button class="pop-btn pop-btn--absent" data-value="Н" type="button">Н — не был</button>
+        <button class="pop-btn pop-btn--excused" data-value="У" type="button">У — уваж.</button>
+      </div>
+    </div>
+    <button class="pop-btn pop-btn--clear pop-btn--wide" data-value="" type="button">
+      Удалить оценку
+    </button>
+  </div>
+
+  <!-- Модальное окно: Вход преподавателя через Supabase Auth -->
+  <div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="loginTitle" class="modal-title">Вход для преподавателя</h3>
+        <button class="icon-btn" data-close="loginModal" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="loginForm" class="form-stack">
+        <label class="field">
+          <span class="field__label">Email</span>
+          <input id="loginEmailInput" class="input" type="email" placeholder="teacher@example.com" autocomplete="username" required />
+        </label>
+        <label class="field">
+          <span class="field__label">Пароль</span>
+          <input id="loginPasswordInput" class="input" type="password" placeholder="••••••••" autocomplete="current-password" required />
+        </label>
+        <p id="loginError" class="form-error hidden"></p>
+        <p class="form-hint">
+          Авторизация выполняется через <strong>Supabase Auth</strong>. Логин и пароль не хранятся в клиентском коде.
+        </p>
+        <div class="modal-actions">
+          <button class="btn btn--ghost" data-close="loginModal" type="button">Отмена</button>
+          <button class="btn btn--primary" id="loginSubmitBtn" type="submit">Войти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Добавление пары в расписание -->
+  <div id="scheduleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-head">
+        <h3 id="scheduleModalTitle" class="modal-title">Добавить пару</h3>
+        <button class="icon-btn" data-close="scheduleModal" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="scheduleForm" class="form-stack">
+        <div class="form-row">
+          <label class="field">
+            <span class="field__label">День недели</span>
+            <select id="schDayInput" class="input" required>
+              <option value="Понедельник">Понедельник</option>
+              <option value="Вторник">Вторник</option>
+              <option value="Среда">Среда</option>
+              <option value="Четверг">Четверг</option>
+              <option value="Пятница">Пятница</option>
+              <option value="Суббота">Суббота</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">Время</span>
+            <input id="schTimeInput" class="input" type="text" placeholder="09:00 – 10:30" required />
+          </label>
+        </div>
+        <label class="field">
+          <span class="field__label">Предмет / пара</span>
+          <input id="schSubjectInput" class="input" type="text" placeholder="Например: Архитектура ЭВМ (Лекция)" required />
+        </label>
+        <div class="form-row">
+          <label class="field">
+            <span class="field__label">Аудитория</span>
+            <input id="schRoomInput" class="input" type="text" placeholder="Ауд. 204" />
+          </label>
+          <label class="field">
+            <span class="field__label">Преподаватель</span>
+            <input id="schTeacherInput" class="input" type="text" value="Галстян Айкуш Гагиковна" />
+          </label>
+        </div>
+        <label class="field">
+          <span class="field__label">Заметка (необязательно)</span>
+          <textarea id="schNoteInput" class="input textarea" rows="3" placeholder="Например: взять тетради или флешку"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button class="btn btn--ghost" data-close="scheduleModal" type="button">Отмена</button>
+          <button class="btn btn--primary" id="saveScheduleSubmitBtn" type="submit">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Добавление оценки -->
+  <div id="gradeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gradeModalTitle">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-head">
+        <h3 id="gradeModalTitle" class="modal-title">Добавить оценку</h3>
+        <button class="icon-btn" data-close="gradeModal" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="gradeForm" class="form-stack">
+        <div class="form-row">
+          <label class="field">
+            <span class="field__label">Студент</span>
+            <input id="gradeStudentInput" class="input" type="text" placeholder="Фамилия Имя" required />
+          </label>
+          <label class="field">
+            <span class="field__label">Дата</span>
+            <input id="gradeDateInput" class="input" type="date" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            <span class="field__label">Предмет</span>
+            <input id="gradeSubjectInput" class="input" type="text" value="Операторы ЭВМ" required />
+          </label>
+          <label class="field">
+            <span class="field__label">Оценка или отметка</span>
+            <select id="gradeValueInput" class="input" required>
+              <option value="5">5</option>
+              <option value="4">4</option>
+              <option value="3">3</option>
+              <option value="2">2</option>
+              <option value="2*">2 ↻ (исправляемая двойка / долг)</option>
+              <option value="Н">Н (не был)</option>
+              <option value="У">У (уважительная причина)</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field__label">Комментарий (необязательно)</span>
+          <textarea id="gradeCommentInput" class="input textarea" rows="2" placeholder="Например: ответ на уроке или практическая работа"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button class="btn btn--ghost" data-close="gradeModal" type="button">Отмена</button>
+          <button class="btn btn--primary" id="saveGradeSubmitBtn" type="submit">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Уведомление (Toast) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">Скопировано!</div>
+
+  <script>
+    const SUPABASE_URL = "https://rkhyecxxpfjhcrkfwxyv.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_swdvcowh3fLllojxxN0ZLg_aTwVZfcJ";
+    const TEACHER_DISPLAY_NAME = "Галстян Айкуш Гагиковна";
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    /**
+     * Слой API для работы с таблицами Supabase:
+     * - schedule: id, day_of_week, time_slot, subject, room, teacher, note, created_at
+     * - grades: id, student_name, subject, grade, date, comment, created_at
+     */
+    const portalApi = {
+      async loadSchedule() {
+        const { data, error } = await supabaseClient
+          .from("schedule")
+          .select("id, day_of_week, time_slot, subject, room, teacher, note, created_at")
+          .order("created_at", { ascending: true });
+        if (error) throw error;
+        return Array.isArray(data) ? data : [];
+      },
+
+      async saveScheduleItem(item) {
+        const { data, error } = await supabaseClient
+          .from("schedule")
+          .insert({
+            day_of_week: item.day_of_week,
+            time_slot: item.time_slot,
+            subject: item.subject,
+            room: item.room || null,
+            teacher: item.teacher || TEACHER_DISPLAY_NAME,
+            note: item.note || null,
+          })
+          .select("id, day_of_week, time_slot, subject, room, teacher, note, created_at")
+          .single();
+        if (error) throw error;
+        return data;
+      },
+
+      async deleteScheduleItem(id) {
+        const { error } = await supabaseClient
+          .from("schedule")
+          .delete()
+          .eq("id", id);
+        if (error) throw error;
+      },
+
+      async loadGrades() {
+        const { data, error } = await supabaseClient
+          .from("grades")
+          .select("id, student_name, subject, grade, date, comment, created_at")
+          .order("date", { ascending: true })
+          .order("created_at", { ascending: true });
+        if (error) throw error;
+
+        const rows = Array.isArray(data) ? data : [];
+        const studentMap = new Map();
+        const dateMap = new Map();
+        const records = {};
+
+        for (const row of rows) {
+          const sName = String(row.student_name || "").trim();
+          const dIso = String(row.date || "").trim();
+          if (!sName || !dIso) continue;
+
+          if (!studentMap.has(sName)) {
+            studentMap.set(sName, { id: sName, name: sName });
+          }
+          if (!dateMap.has(dIso)) {
+            dateMap.set(dIso, { id: dIso, iso: dIso, label: formatShortDate(dIso), sub: "" });
+          }
+          records[recordKey(sName, dIso)] = {
+            id: row.id,
+            grade: String(row.grade || "").trim(),
+            subject: row.subject || "",
+            comment: row.comment || "",
+            date: dIso,
+            student_name: sName,
+          };
+        }
+
+        const students = Array.from(studentMap.values()).sort((a, b) =>
+          a.name.localeCompare(b.name, "ru")
+        );
+        const dates = Array.from(dateMap.values()).sort((a, b) =>
+          a.iso.localeCompare(b.iso)
+        );
+
+        return { rows, students, dates, records };
+      },
+
+      async addGrade({ student_name, subject, grade, date, comment }) {
+        const { data, error } = await supabaseClient
+          .from("grades")
+          .insert({
+            student_name,
+            subject,
+            grade,
+            date,
+            comment: comment || null,
+          })
+          .select("id, student_name, subject, grade, date, comment, created_at")
+          .single();
+        if (error) throw error;
+        return data;
+      },
+
+      async updateGrade(id, grade) {
+        const { data, error } = await supabaseClient
+          .from("grades")
+          .update({ grade })
+          .eq("id", id)
+          .select("id, student_name, subject, grade, date, comment, created_at")
+          .single();
+        if (error) throw error;
+        return data;
+      },
+
+      async deleteGrade(id) {
+        const { error } = await supabaseClient
+          .from("grades")
+          .delete()
+          .eq("id", id);
+        if (error) throw error;
+      },
+    };
+
+    const NOTES = [
+      {
+        id: "n1",
+        topic: "Тема 1",
+        date: "2026-10-19",
+        author: "linkuro",
+        title: "Введение в профессию. Оператор ЭВМ",
+        content: `Оператор ЭВМ — это специалист, управляющий работой компьютера, программного обеспечения и периферийных устройств (принтеров, сканеров и др.) для обработки, ввода и вывода информации.
+Программное обеспечение (ПО):
+- Лицензионное ПО — официально приобретённое программное обеспечение с подтверждённым правом использования.
+- Нелицензионное (пиратское) ПО — программное обеспечение, полученное или установленное в обход правообладателя (скачанное с торрент-трекеров).
+Правила работы:
+1. На рабочем месте используется исключительно лицензионное ПО.
+2. Запрещено несанкционированное копирование и перенос служебных данных.
+3. Персональные данные: разглашение и распространение конфиденциальной информации строго запрещены законом.
+Обязанности оператора ЭВМ:
+1. Ввод данных.
+2. Работа в офисных программах (Word, Excel).
+3. Работа с оргтехникой (принтеры, сканеры и др.).
+4. Устранение простых сбоев.
+Эргономика в профессии — это эффективное и рациональное использование ресурсов (рабочего времени, бумаги, электроэнергии).
+- Параметры оформления документов: шрифт — Times New Roman, размер — 14 pt.
+Профессиональная этика:
+1. Вежливость.
+2. Пунктуальность.
+3. Деловое общение.
+Качества современного оператора ЭВМ:
+1. Точность.
+2. Скорость.
+3. Законопослушность.
+4. Вежливость.`,
+      },
+      {
+        id: "n2",
+        topic: "Тема 2",
+        date: "2026-10-21",
+        author: "linkuro",
+        title: "Культура профессионала: как выжить в мире взрослых",
+        content: `Эстетика профессионала: дресс-код, чистое рабочее место, аккуратный цифровой след.
+Структура идеального делового письма:
+1. Тема.
+2. Приветствие.
+3. Суть.
+4. Подпись.
+Запрещено в деловой переписке:
+1. Caps Lock.
+2. Ненормативная лексика (мат).
+3. Большое количество смайликов.
+Стратегии поведения в конфликте:
+1. Обвинение («Ты виноват»).
+2. Избегание.
+3. Уступка.
+4. Сотрудничество.
+Разрешение конфликтов:
+1. Язык тела.
+2. Сотрудничество.
+Тайм-менеджмент. Метод STAR:
+1. S (Ситуация).
+2. T (Задача).
+3. A (Действие).
+4. R (Результат).`,
+      },
+      {
+        id: "n3",
+        topic: "Тема 3",
+        date: "2026-10-23",
+        author: "linkuro",
+        title: "Охрана труда: как не угробить здоровье за ПК",
+        content: `Трудовой кодекс РФ (ТК РФ) — основной закон для любого работающего человека, в котором прописаны обязанности, гарантии и режим работы. Работать без трудового договора запрещено.
+Права несовершеннолетних работников по закону:
+1. Запрещено работать на вредных производствах.
+2. Сокращённый рабочий день — до 24–35 часов в неделю (в зависимости от возраста).
+3. Запрещено работать в ночные смены.
+4. Обязательный ежегодный отпуск летом (31 календарный день) в удобное для работника время.
+Пожарная безопасность: при пожаре запрещено пользоваться лифтом.
+Признаки переутомления (нарушение режима труда и отдыха):
+1. Утром не хочется вставать.
+2. Всё раздражает.
+3. Время тянется долго.
+4. Нарастает усталость.
+Методы тайм-менеджмента:
+1. Метод Помодоро: 25 минут работы, 5 минут отдыха.
+2. Правило 2-х минут: если задача займёт меньше 2 минут (например, написать письмо), её нужно сделать сразу, не откладывая.
+3. Матрица Эйзенхауэра: разделение дел по важности и срочности (сначала выполняется срочное и важное, затем всё остальное).
+Хронофаги — «пожиратели» (враги) времени.
+План выхода из тупикового синдрома (выгорания):
+1. Оценить свои навыки.
+2. Выговориться (пожаловаться).
+3. Дать себе покой.
+Гимнастика для глаз и эргономика рабочего места:
+- Синдром сухого глаза — неприятное ощущение при моргании из-за пересыхания слизистой.
+- Главные враги оператора: тусклый экран (дисплей), синдром сухого глаза, остеохондроз, сколиоз.
+- Эргономика — наука о том, как приспособить рабочее место под человека, а не человека под рабочее место.
+- Правила посадки:
+1. Ноги стоят ровно на полу.
+2. Локти согнуты под углом 90°.
+3. Монитор расположен на расстоянии вытянутой руки.`,
+      },
+      {
+        id: "n4",
+        topic: "Тема 4",
+        date: "2026-10-27",
+        author: "linkuro",
+        title: "Основы теории информации и её свойства",
+        content: `• Информатика — наука о сборе, хранении, обработке и передаче информации.
+• Данные — это просто факты.
+• Информация — это осмысленные данные.
+
+Свойства информации:
+1. Объективность.
+2. Достоверность.
+3. Полнота.
+4. Актуальность.
+5. Понятность.
+6. Ценность.
+
+Представление информации в ПК:
+Компьютер — это цифровое устройство, которое понимает двоичный код (1 и 0): есть электрический сигнал (ток) или нет сигнала.
+
+Единицы измерения информации:
+• Бит — минимальная единица (0 или 1).
+• Байт = 8 бит (1 символ/буква).
+• Килобайт (КБ) = 1024 байт.
+• Мегабайт (МБ) = 1024 КБ.
+• Гигабайт (ГБ) = 1024 МБ.
+• Терабайт (ТБ) = 1024 ГБ.`,
+      },
+      {
+        id: "n5",
+        topic: "Тема 5",
+        date: "2026-10-30",
+        author: "linkuro",
+        title: "Стадии информации, информационные процессы и ПО",
+        content: `Информация — это ценность. Любая информационная система — это «живой организм», который совершает информационные процессы (обработку, поиск, хранение и т. д.) для достижения какой-либо цели.
+
+Основные информационные процессы:
+• Сбор — получение (добыча) информации из внешнего мира.
+• Хранение — помещение собранных данных на носитель для сохранения во времени.
+• Передача — перемещение информации от источника к получателю.
+• Обработка — преобразование данных из одного вида в другой.
+
+Схема обработки на ЭВМ:
+Входные данные -> Обработка (правила обработки) -> Результат
+
+Этапы работы ПК с данными:
+1. Ввод информации — данные попадают в компьютер из внешнего мира.
+2. Обработка информации — за неё отвечает процессор (самый быстрый и «умный» компонент ПК, выполняющий тысячи операций). Он изменяет данные: получает новое число, символ, ответ на запрос или переводит картинку в математические вычисления.
+3. Вывод информации — результат обработки показывается человеку через устройства вывода (монитор, принтер, колонки).
+4. Сохранение информации — при выключении ПК несохранённые данные пропадают, поэтому результат записывается в долговременную память (на жёсткий диск или флешку).
+
+Итоговая цепочка работы ЭВМ: Ввод -> Обработка -> Вывод -> Сохранение.
+
+Программное обеспечение (ПО) — это набор инструкций для компьютера (без ПО компьютер — просто «груда железа»):
+1. Системное ПО и драйверы.
+2. Прикладное ПО — программы, с которыми непосредственно работает оператор ЭВМ (Word, Excel, Photoshop, браузер).
+3. Инструментальное ПО — программы для создания других программ (среды разработки для C++, Python и т. д.).`,
+      },
+      {
+        id: "n6",
+        topic: "Тема 6",
+        date: "2026-11-03",
+        author: "linkuro",
+        title: "Технические средства информации и АСУ",
+        content: `Технические средства информации — это совокупность всех технических устройств, которые используются для работы с информацией. Они делятся на 2 главных типа:
+1. Аппаратное обеспечение (Hardware) — физическая основа ПК («железо»): всё, что можно потрогать руками (системный блок, принтер, провода).
+2. Программное обеспечение (Software) — программы, которые заставляют «железо» работать.
+
+Виды компьютеров:
+• Суперкомпьютеры — гигантские машины, занимающие целые этажи; нужны для сложнейших расчётов (прогнозирование погоды, моделирование ядерных реакций).
+• Серверы — мощные компьютеры, работающие 24/7 и обслуживающие сразу множество пользователей (например, серверы ВК).
+• Персональные компьютеры (ПК) — стационарные ПК, моноблоки, ноутбуки.
+• Портативные (встроенные) — вычислительные модули в смартфонах, автомобилях, банкоматах и микроволновках.
+
+Периферийные устройства — это «органы чувств» и «руки» компьютера, подключаемые к ПК для обмена данными с внешним миром:
+1. Устройства ввода: клавиатура, мышь, сканер и т. д.
+2. Устройства вывода: монитор, принтер, колонки.
+3. Устройства хранения и обмена: флешки, сетевые карты.
+
+Автоматизированные системы управления (АСУ):
+• АСУ — это комплекс компьютеров и людей, которые совместно управляют процессами. Если система работает без участия человека, она называется автоматической, если с участием человека — автоматизированной.
+• Роль АСУ: объединение вычислительных машин, быстрая обработка данных и минимизация ошибок.
+• Роль оператора ЭВМ в АСУ: контроль работы системы, ввод первичных данных, отслеживание сбоев.`,
+      },
+      {
+        id: "n7",
+        topic: "Тема 7",
+        date: "2026-11-09",
+        author: "linkuro",
+        title: "Архитектура ЭВМ. Системный блок и его основные узлы",
+        content: `Архитектура ЭВМ — это внутреннее устройство компьютера и способ связи его компонентов.
+• Системный блок — основной корпус ПК.
+• Типы корпусов: Tower (Full-Tower, Midi-Tower, Mini-Tower), SFF (компактные, тонкие).
+
+Основные узлы системного блока:
+• Материнская плата — связывает все компоненты компьютера и обеспечивает передачу данных между ними.
+• Процессор (CPU) — «мозг» ПК, выполняющий вычисления и логические операции (главные характеристики: количество ядер и тактовая частота в ГГц).
+• ОЗУ (RAM) — быстрая энергозависимая оперативная память для текущих программ и данных (при выключении питания очищается).
+• Накопители (HDD / SSD) — долговременная память для хранения файлов.
+• ПЗУ (BIOS) — постоянная память с базовыми настройками запуска компьютера.
+• Видеокарта (GPU) — отвечает за обработку и вывод изображения (бывает встроенной и дискретной).
+• Блок питания (БП) — преобразует переменный ток из розетки в постоянный ток нужного напряжения.
+• Система охлаждения — радиаторы, кулеры, теплотрубки; защищает компоненты от перегрева.`,
+      },
+      {
+        id: "n8",
+        topic: "Тема 8",
+        date: "2026-11-11",
+        author: "linkuro",
+        title: "Устройства ввода и вывода информации",
+        content: `УСТРОЙСТВА ВВОДА ИНФОРМАЦИИ
+
+Клавиатура — самое известное устройство ввода. Все клавиши делятся на несколько групп:
+1. Алфавитно-цифровые клавиши — буквы, цифры и знаки препинания (занимают центральную часть клавиатуры).
+2. Функциональные клавиши (F1–F12) — находятся в верхнем ряду и выполняют различные команды.
+3. Специальные клавиши — Enter, Shift, Caps Lock, Ctrl, Alt, Tab, Esc, Backspace.
+4. Клавиши навигации — Home, End, Page Up, Page Down. Отдельный блок Num Pad удобен для быстрого ввода цифр.
+
+Компьютерная мышь — второе по важности устройство ввода:
+• Позволяет управлять курсором на экране, выбирать и удерживать объекты, перетаскивать файлы и открывать меню.
+• По типу сенсора: оптические и лазерные.
+• По типу подключения: проводные и беспроводные.
+
+Сканер — устройство для ввода графической информации с бумаги и перевода её в цифровой вид.
+• Виды сканеров: планшетные, протяжные, ручные и барабанные.
+
+Другие устройства ввода:
+• Микрофон — для ввода звука (преобразует звуковые волны в цифровой сигнал); бывает встроенным, внешним и профессиональным.
+• Веб-камера — для видеоввода (передаёт изображение).
+• Прочие устройства: графические планшеты для рисования, джойстики и геймпады.
+
+УСТРОЙСТВА ВЫВОДА ИНФОРМАЦИИ
+
+Монитор — главное устройство вывода, отображающее текст и видео.
+• Типы матриц/экранов: жидкокристаллические (ЖК), светодиодные (LED), на органических светодиодах (OLED).
+• Важные характеристики монитора:
+  1. Диагональ.
+  2. Разрешение.
+  3. Частота обновления.
+  4. Время отклика.
+
+Другие устройства вывода:
+• Принтер — для вывода текста и изображений на бумагу (матричный, струйный, лазерный).
+• Наушники и колонки — для вывода звука.
+• Проектор — для вывода изображения на большой экран.
+
+УСТРОЙСТВА ВВОДА-ВЫВОДА (КОМБИНИРОВАННЫЕ)
+
+• Устройства, работающие одновременно на ввод и вывод информации: сетевая карта, флеш-накопители (флешки), жёсткие диски.
+• Сенсорный экран — совмещает обе функции: пользователь нажимает на экран (ввод), а устройство реагирует и отображает результат нажатия (вывод).`,
+      },
+    ];
+
+    const state = {
+      subject: {
+        group: "Группа «Операторы ЭВМ»",
+        title: "Операторы ЭВМ",
+        description:
+          "Единый портал учебной группы: расписание занятий, журнал успеваемости и посещаемости, а также полные конспекты лекций.",
+      },
+      scheduleItems: [],
+      gradeRows: [],
+      students: [],
+      dates: [],
+      records: {},
+      notes: NOTES,
+      user: null,
+    };
+
+    let activeCell = null;
+    let toastTimer = null;
+
+    function formatShortDate(iso) {
+      if (!iso || !iso.includes("-")) return iso || "";
+      const [, month, day] = iso.split("-");
+      return `${day}.${month}`;
+    }
+
+    function formatFullDate(iso) {
+      if (!iso || !iso.includes("-")) return iso || "";
+      const [year, month, day] = iso.split("-");
+      return `${day}.${month}.${year}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2300);
+    }
+
+    function recordKey(studentId, dateId) {
+      return `${studentId}__${dateId}`;
+    }
+
+    function isTeacher() {
+      return Boolean(state.user);
+    }
+
+    function computeStudentStats(studentId) {
+      const grades = [];
+      let absences = 0;
+      const totalDates = state.dates.length;
+
+      for (const d of state.dates) {
+        const rec = state.records[recordKey(studentId, d.id)];
+        if (!rec || !rec.grade) continue;
+
+        if (rec.grade === "Н") {
+          absences += 1;
+        } else if (rec.grade === "У") {
+          // Уважительная причина не снижает посещаемость и средний балл
+        } else if (rec.grade === "2*") {
+          grades.push(2);
+        } else {
+          const num = Number(rec.grade);
+          if (!Number.isNaN(num)) grades.push(num);
+        }
+      }
+
+      const avg = grades.length
+        ? (grades.reduce((acc, v) => acc + v, 0) / grades.length).toFixed(2)
+        : "—";
+
+      const attPercent = totalDates
+        ? Math.round(((totalDates - absences) / totalDates) * 100)
+        : 100;
+
+      return { avg, attPercent, absences };
+    }
+
+    function computeGroupStats() {
+      const totalSlots = state.students.length * state.dates.length;
+      let totalAbsences = 0;
+      let totalDebts = 0;
+
+      for (const student of state.students) {
+        for (const date of state.dates) {
+          const rec = state.records[recordKey(student.id, date.id)];
+          if (!rec || !rec.grade) continue;
+          if (rec.grade === "Н") totalAbsences += 1;
+          if (rec.grade === "2*") totalDebts += 1;
+        }
+      }
+
+      const attPercent = totalSlots
+        ? Math.round(((totalSlots - totalAbsences) / totalSlots) * 100)
+        : null;
+
+      return { attPercent, totalAbsences, totalDebts };
+    }
+
+    function renderGroupMetrics() {
+      const { attPercent, totalAbsences, totalDebts } = computeGroupStats();
+
+      const attEl = document.getElementById("groupAttPercent");
+      const barEl = document.getElementById("groupAttBar");
+      const absEl = document.getElementById("groupAbsences");
+      const debtsEl = document.getElementById("groupDebts");
+
+      if (attPercent === null) {
+        attEl.textContent = "—";
+        attEl.style.color = "var(--text-secondary)";
+        barEl.style.width = "0%";
+      } else {
+        attEl.textContent = `${attPercent}%`;
+        barEl.style.width = `${attPercent}%`;
+        if (attPercent >= 90) {
+          attEl.style.color = "var(--g5-text)";
+          barEl.style.background = "#16A34A";
+        } else if (attPercent >= 75) {
+          attEl.style.color = "var(--accent)";
+          barEl.style.background = "var(--accent)";
+        } else {
+          attEl.style.color = "var(--g2-text)";
+          barEl.style.background = "var(--g2-text)";
+        }
+      }
+
+      absEl.textContent = String(totalAbsences);
+      debtsEl.textContent = String(totalDebts);
+    }
+
+    function renderAll() {
+      const teacherActive = isTeacher();
+      document.body.classList.toggle("is-teacher", teacherActive);
+
+      const authBtn = document.getElementById("authBtn");
+      const statusBadge = document.getElementById("teacherStatusBadge");
+      const teacherOnlyEls = document.querySelectorAll(".teacher-only");
+
+      if (teacherActive) {
+        authBtn.textContent = "Выйти";
+        statusBadge.classList.remove("hidden");
+        teacherOnlyEls.forEach((el) => el.classList.remove("hidden"));
+      } else {
+        authBtn.textContent = "Вход для преподавателя";
+        statusBadge.classList.add("hidden");
+        teacherOnlyEls.forEach((el) => el.classList.add("hidden"));
+        closePopover();
+      }
+
+      renderHero();
+      renderSchedule();
+      renderJournal();
+      renderNotes();
+    }
+
+    function renderHero() {
+      document.getElementById("groupBadge").textContent = state.subject.group;
+      document.getElementById("subjectTitle").textContent = state.subject.title;
+      document.getElementById("subjectDescription").textContent = state.subject.description;
+
+      const firstLesson = state.scheduleItems[0];
+      document.getElementById("heroNextClass").textContent = firstLesson
+        ? `${firstLesson.day_of_week}, ${String(firstLesson.time_slot || "").split("–")[0].trim()}`
+        : "Не добавлено";
+      document.getElementById("heroStudentCount").textContent = String(state.students.length);
+      document.getElementById("heroNotesCount").textContent = String(state.notes.length);
+    }
+
+    function renderSchedule() {
+      const emptyEl = document.getElementById("scheduleEmptyState");
+      const grid = document.getElementById("scheduleGrid");
+
+      if (!state.scheduleItems.length) {
+        emptyEl.classList.remove("hidden");
+        grid.classList.add("hidden");
+        grid.innerHTML = "";
+        renderHero();
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      grid.classList.remove("hidden");
+
+      grid.innerHTML = state.scheduleItems
+        .map(
+          (item) => `
+            <article class="schedule-card">
+              <div class="schedule-card__top">
+                <span class="schedule-card__day">${escapeHtml(item.day_of_week || "")}</span>
+              </div>
+              <div class="schedule-card__time">${escapeHtml(item.time_slot || "")}</div>
+              <div class="schedule-card__subject">${escapeHtml(item.subject || "")}</div>
+              <div class="schedule-card__details">
+                ${item.room ? `<span>Аудитория: ${escapeHtml(item.room)}</span>` : ""}
+                ${item.teacher ? `<span>Преподаватель: ${escapeHtml(item.teacher)}</span>` : ""}
+              </div>
+              ${item.note ? `<div class="schedule-card__note">${escapeHtml(item.note)}</div>` : ""}
+              ${
+                isTeacher()
+                  ? `
+                    <div class="schedule-card__actions">
+                      <button class="btn btn--danger btn--sm js-delete-schedule" data-id="${escapeHtml(item.id)}" type="button">
+                        Удалить
+                      </button>
+                    </div>
+                  `
+                  : ""
+              }
+            </article>
+          `
+        )
+        .join("");
+
+      renderHero();
+    }
+
+    function renderBadgeMarkup(rec) {
+      if (!rec || !rec.grade) {
+        return `<span class="grade-empty">·</span>`;
+      }
+
+      const v = rec.grade;
+      let badgeClass = "";
+      let label = escapeHtml(v);
+      const tooltipParts = [];
+
+      if (v === "2*") {
+        badgeClass = "grade-badge--fixable";
+        label = "2 ↻";
+        tooltipParts.push("Можно исправить");
+      } else if (v === "Н") {
+        badgeClass = "grade-badge--absent";
+        tooltipParts.push("Не был на занятии");
+      } else if (v === "У") {
+        badgeClass = "grade-badge--excused";
+        tooltipParts.push("Уважительная причина");
+      } else {
+        badgeClass = `grade-badge--${v}`;
+      }
+
+      if (rec.subject) tooltipParts.push(rec.subject);
+      if (rec.comment) tooltipParts.push(rec.comment);
+
+      const titleAttr = tooltipParts.length
+        ? `title="${escapeHtml(tooltipParts.join(" • "))}"`
+        : "";
+
+      return `<span class="grade-badge ${badgeClass}" ${titleAttr}>${label}</span>`;
+    }
+
+    function renderGradesManageList() {
+      const listEl = document.getElementById("gradesManageList");
+      if (!isTeacher() || !state.gradeRows.length) {
+        listEl.innerHTML = "";
+        return;
+      }
+
+      const recent = [...state.gradeRows].reverse();
+      listEl.innerHTML = recent
+        .map(
+          (row) => `
+            <div class="card grade-row-card">
+              <div class="grade-row-card__meta">
+                <strong>${escapeHtml(row.student_name)}</strong>
+                <span class="topic-badge">${escapeHtml(formatFullDate(row.date))}</span>
+                <span>${escapeHtml(row.subject || "Операторы ЭВМ")}</span>
+                ${renderBadgeMarkup(row)}
+              </div>
+              <button class="btn btn--danger btn--sm js-delete-grade-row" data-id="${escapeHtml(row.id)}" type="button">
+                Удалить
+              </button>
+              ${row.comment ? `<div class="grade-row-card__comment">${escapeHtml(row.comment)}</div>` : ""}
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function renderJournal() {
+      const emptyEl = document.getElementById("emptyStudentsState");
+      const scrollEl = document.getElementById("tableScroll");
+      const head = document.getElementById("journalHead");
+      const body = document.getElementById("journalBody");
+
+      if (!state.students.length || !state.dates.length) {
+        emptyEl.classList.remove("hidden");
+        scrollEl.classList.add("hidden");
+        head.innerHTML = "";
+        body.innerHTML = "";
+        renderGroupMetrics();
+        renderGradesManageList();
+        renderHero();
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      scrollEl.classList.remove("hidden");
+
+      const dateHeaders = state.dates
+        .map(
+          (d) => `
+            <th>
+              <div class="th-date">
+                <span>${escapeHtml(d.label)}</span>
+                ${d.sub ? `<span class="th-date__sub">${escapeHtml(d.sub)}</span>` : ""}
+              </div>
+            </th>
+          `
+        )
+        .join("");
+
+      head.innerHTML = `
+        <tr>
+          <th class="sticky-col">Студент</th>
+          ${dateHeaders}
+          <th class="summary-col">Итог</th>
+        </tr>
+      `;
+
+      body.innerHTML = state.students
+        .map((student) => {
+          const cells = state.dates
+            .map((date) => {
+              const rec = state.records[recordKey(student.id, date.id)];
+              return `
+                <td
+                  class="grade-cell"
+                  data-student-id="${escapeHtml(student.id)}"
+                  data-date-id="${escapeHtml(date.id)}"
+                >
+                  ${renderBadgeMarkup(rec)}
+                </td>
+              `;
+            })
+            .join("");
+
+          const stats = computeStudentStats(student.id);
+          const attLabel = stats.absences > 0 ? `${stats.attPercent}% · ${stats.absences} н` : `${stats.attPercent}%`;
+
+          return `
+            <tr>
+              <td class="sticky-col">
+                <div class="student-cell-inner">
+                  <span class="student-name">${escapeHtml(student.name)}</span>
+                </div>
+              </td>
+              ${cells}
+              <td class="summary-col">
+                <div class="summary-wrap">
+                  <span class="summary-att ${stats.absences >= 2 ? "summary-att--warn" : ""}" title="Посещаемость">
+                    ${attLabel}
+                  </span>
+                  <span class="summary-gpa" title="Средний балл">${stats.avg}</span>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      renderGroupMetrics();
+      renderGradesManageList();
+      renderHero();
+    }
+
+    function renderNotes() {
+      const list = document.getElementById("notesList");
+      if (!state.notes.length) {
+        list.innerHTML = `<div class="card" style="padding:20px;color:#86868B;font-size:14px;">Конспектов пока нет.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.notes
+        .map(
+          (note, idx) => `
+            <details class="note-card" ${idx === 0 ? "open" : ""}>
+              <summary class="note-summary">
+                <div class="note-summary__left">
+                  <div class="note-meta">
+                    <span class="topic-badge">${escapeHtml(note.topic)}</span>
+                    <span>${escapeHtml(formatFullDate(note.date))}</span>
+                    ${
+                      note.author
+                        ? `<span class="author-badge">Добавил: <strong>${escapeHtml(note.author)}</strong></span>`
+                        : ""
+                    }
+                  </div>
+                  <span class="note-title">${escapeHtml(note.title)}</span>
+                </div>
+                <span class="note-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="note-body">
+                <p class="note-text">${escapeHtml(note.content)}</p>
+                <div class="note-actions">
+                  <button class="btn btn--ghost btn--sm js-copy-note" data-id="${escapeHtml(note.id)}" type="button">
+                    Скопировать текст
+                  </button>
+                </div>
+              </div>
+            </details>
+          `
+        )
+        .join("");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function openPopoverForCell(cellEl) {
+      const studentId = cellEl.dataset.studentId;
+      const dateId = cellEl.dataset.dateId;
+      const student = state.students.find((s) => s.id === studentId);
+      const date = state.dates.find((d) => d.id === dateId);
+      if (!student || !date) return;
+
+      const existing = state.records[recordKey(studentId, dateId)] || null;
+      activeCell = { studentId, dateId, el: cellEl, existing };
+
+      const popover = document.getElementById("cellPopover");
+      const backdrop = document.getElementById("popoverBackdrop");
+      const infoEl = document.getElementById("popoverInfo");
+      document.getElementById("popoverMeta").textContent = `${student.name} • ${date.label}`;
+
+      if (existing && (existing.subject || existing.comment)) {
+        infoEl.textContent = [existing.subject, existing.comment].filter(Boolean).join(" — ");
+        infoEl.classList.remove("hidden");
+      } else {
+        infoEl.textContent = "";
+        infoEl.classList.add("hidden");
+      }
+
+      backdrop.classList.remove("hidden");
+      popover.classList.remove("hidden");
+
+      if (window.innerWidth < 640) {
+        popover.style.left = "";
+        popover.style.top = "";
+        return;
+      }
+
+      const rect = cellEl.getBoundingClientRect();
+      const popRect = popover.getBoundingClientRect();
+      const margin = 12;
+
+      let left = rect.left + rect.width / 2 - popRect.width / 2;
+      let top = rect.bottom + 8;
+
+      if (left + popRect.width > window.innerWidth - margin) {
+        left = window.innerWidth - popRect.width - margin;
+      }
+      if (left < margin) left = margin;
+
+      if (top + popRect.height > window.innerHeight - margin) {
+        top = rect.top - popRect.height - 8;
+      }
+      if (top < margin) top = margin;
+
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+    }
+
+    function closePopover() {
+      document.getElementById("cellPopover").classList.add("hidden");
+      document.getElementById("popoverBackdrop").classList.add("hidden");
+      activeCell = null;
+    }
+
+    async function refreshFromBackend() {
+      try {
+        const [schedule, grades] = await Promise.all([
+          portalApi.loadSchedule(),
+          portalApi.loadGrades(),
+        ]);
+        state.scheduleItems = schedule;
+        state.gradeRows = grades.rows;
+        state.students = grades.students;
+        state.dates = grades.dates;
+        state.records = grades.records;
+      } catch (err) {
+        console.error("Ошибка загрузки данных из Supabase:", err);
+        showToast("Не удалось загрузить данные с сервера");
+      }
+      renderAll();
+    }
+
+    async function handleLogout() {
+      try {
+        await supabaseClient.auth.signOut();
+      } catch (err) {
+        console.error(err);
+      }
+      state.user = null;
+      renderAll();
+      showToast("Вы вышли из личного кабинета");
+    }
+
+    function openScheduleModal() {
+      document.getElementById("scheduleForm").reset();
+      document.getElementById("schTeacherInput").value = TEACHER_DISPLAY_NAME;
+      openModal("scheduleModal");
+      setTimeout(() => document.getElementById("schTimeInput").focus(), 50);
+    }
+
+    function openGradeModal() {
+      document.getElementById("gradeForm").reset();
+      document.getElementById("gradeDateInput").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("gradeSubjectInput").value = "Операторы ЭВМ";
+      openModal("gradeModal");
+      setTimeout(() => document.getElementById("gradeStudentInput").focus(), 50);
+    }
+
+    function setupEvents() {
+      document.getElementById("authBtn").addEventListener("click", () => {
+        if (isTeacher()) {
+          handleLogout();
+        } else {
+          document.getElementById("loginError").classList.add("hidden");
+          document.getElementById("loginForm").reset();
+          openModal("loginModal");
+          setTimeout(() => document.getElementById("loginEmailInput").focus(), 50);
+        }
+      });
+
+      document.getElementById("panelLogoutBtn").addEventListener("click", handleLogout);
+      document.getElementById("panelAddScheduleBtn").addEventListener("click", openScheduleModal);
+      document.getElementById("addScheduleBtn").addEventListener("click", openScheduleModal);
+      document.getElementById("panelGradeBtn").addEventListener("click", openGradeModal);
+      document.getElementById("openGradeModalBtn").addEventListener("click", openGradeModal);
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errorEl = document.getElementById("loginError");
+        const email = document.getElementById("loginEmailInput").value.trim();
+        const password = document.getElementById("loginPasswordInput").value;
+        const submitBtn = document.getElementById("loginSubmitBtn");
+
+        errorEl.classList.add("hidden");
+        submitBtn.disabled = true;
+
+        try {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password,
+          });
+          if (error) {
+            errorEl.textContent = "Неверный email или пароль.";
+            errorEl.classList.remove("hidden");
+            return;
+          }
+          state.user = data.user || null;
+          closeModal("loginModal");
+          await refreshFromBackend();
+          showToast(`Добро пожаловать, ${TEACHER_DISPLAY_NAME}`);
+        } catch (err) {
+          console.error(err);
+          errorEl.textContent = "Ошибка соединения с сервером авторизации.";
+          errorEl.classList.remove("hidden");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.add("hidden");
+        });
+      });
+
+      document.getElementById("scheduleForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById("saveScheduleSubmitBtn");
+        submitBtn.disabled = true;
+
+        const payload = {
+          day_of_week: document.getElementById("schDayInput").value,
+          time_slot: document.getElementById("schTimeInput").value.trim(),
+          subject: document.getElementById("schSubjectInput").value.trim(),
+          room: document.getElementById("schRoomInput").value.trim(),
+          teacher: document.getElementById("schTeacherInput").value.trim() || TEACHER_DISPLAY_NAME,
+          note: document.getElementById("schNoteInput").value.trim(),
+        };
+
+        try {
+          await portalApi.saveScheduleItem(payload);
+          closeModal("scheduleModal");
+          await refreshFromBackend();
+          showToast("Пара добавлена");
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || "Не удалось сохранить пару");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      document.getElementById("scheduleGrid").addEventListener("click", async (e) => {
+        if (!isTeacher()) return;
+        const delBtn = e.target.closest(".js-delete-schedule");
+        if (!delBtn) return;
+
+        const id = delBtn.dataset.id;
+        const item = state.scheduleItems.find((s) => String(s.id) === String(id));
+        if (!item) return;
+        if (!confirm(`Удалить пару «${item.subject}» (${item.day_of_week}, ${item.time_slot})?`)) return;
+
+        try {
+          await portalApi.deleteScheduleItem(id);
+          await refreshFromBackend();
+          showToast("Пара удалена");
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || "Не удалось удалить пару");
+        }
+      });
+
+      document.getElementById("gradeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById("saveGradeSubmitBtn");
+        submitBtn.disabled = true;
+
+        const payload = {
+          student_name: document.getElementById("gradeStudentInput").value.trim(),
+          date: document.getElementById("gradeDateInput").value,
+          subject: document.getElementById("gradeSubjectInput").value.trim() || "Операторы ЭВМ",
+          grade: document.getElementById("gradeValueInput").value,
+          comment: document.getElementById("gradeCommentInput").value.trim(),
+        };
+
+        try {
+          await portalApi.addGrade(payload);
+          closeModal("gradeModal");
+          await refreshFromBackend();
+          showToast("Оценка сохранена");
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || "Не удалось сохранить оценку");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      document.getElementById("gradesManageList").addEventListener("click", async (e) => {
+        if (!isTeacher()) return;
+        const delBtn = e.target.closest(".js-delete-grade-row");
+        if (!delBtn) return;
+
+        const id = delBtn.dataset.id;
+        if (!confirm("Удалить эту запись об оценке?")) return;
+
+        try {
+          await portalApi.deleteGrade(id);
+          await refreshFromBackend();
+          showToast("Оценка удалена");
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || "Не удалось удалить оценку");
+        }
+      });
+
+      document.getElementById("journalBody").addEventListener("click", (e) => {
+        if (!isTeacher()) return;
+        const cell = e.target.closest(".grade-cell");
+        if (!cell) return;
+        e.stopPropagation();
+        openPopoverForCell(cell);
+      });
+
+      document.getElementById("cellPopover").addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-value]");
+        if (!btn || !activeCell) return;
+
+        const newVal = btn.dataset.value;
+        const existing = activeCell.existing;
+
+        try {
+          if (!newVal) {
+            if (existing && existing.id) {
+              await portalApi.deleteGrade(existing.id);
+              showToast("Оценка удалена");
+            }
+          } else if (existing && existing.id) {
+            await portalApi.updateGrade(existing.id, newVal);
+            showToast("Оценка обновлена");
+          } else {
+            await portalApi.addGrade({
+              student_name: activeCell.studentId,
+              subject: "Операторы ЭВМ",
+              grade: newVal,
+              date: activeCell.dateId,
+              comment: "",
+            });
+            showToast("Оценка добавлена");
+          }
+          closePopover();
+          await refreshFromBackend();
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || "Не удалось обновить оценку");
+        }
+      });
+
+      document.getElementById("popoverBackdrop").addEventListener("click", closePopover);
+      document.getElementById("closePopoverBtn").addEventListener("click", closePopover);
+
+      const tableScroll = document.getElementById("tableScroll");
+      tableScroll.addEventListener(
+        "scroll",
+        () => {
+          tableScroll.classList.toggle("is-scrolled", tableScroll.scrollLeft > 4);
+          if (window.innerWidth >= 640) closePopover();
+        },
+        { passive: true }
+      );
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closePopover();
+          document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.add("hidden"));
+        }
+      });
+
+      document.getElementById("notesList").addEventListener("click", async (e) => {
+        const copyBtn = e.target.closest(".js-copy-note");
+        if (!copyBtn) return;
+
+        const note = state.notes.find((n) => n.id === copyBtn.dataset.id);
+        if (!note) return;
+
+        const authorLine = note.author ? ` • Добавил: ${note.author}` : "";
+        const textToCopy = `${note.topic}. ${note.title} (${formatFullDate(note.date)}${authorLine})\n\n${note.content}`;
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = textToCopy;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        showToast("Скопировано!");
+      });
+    }
+
+    async function init() {
+      setupEvents();
+
+      const { data } = await supabaseClient.auth.getSession();
+      state.user = data && data.session ? data.session.user : null;
+
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        state.user = session ? session.user : null;
+        renderAll();
+      });
+
+      await refreshFromBackend();
+    }
+
+    init();
+  </script>
+</body>
+</html>
